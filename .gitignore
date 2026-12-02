@@ -17,3 +17,6 @@ psx_last_run_report.json
 
 # Copyrighted cover art
 /launcher_assets/img/boxart.*
+
+/dist/
+/build-package/
