@@ -7,7 +7,7 @@ A clean-room native Windows/PC static recompilation project for **Tekken 3 (NTSC
 ## Features
 - **Static Recompilation (`SLUS_004.02`):** Compiles the PlayStation 1 executable directly into native C/C++ with SDL3 rendering and OpenBIOS.
 - **Custom Charcoal & Crimson Launcher Theme:** Preconfigured dark charcoal gray and crimson UI theme (`launcher_assets/theme.ini`).
-- **Controller Support:** Full XInput/SDL3 controller mapping, memory card management, and controller Guide button / `Select + R1` in-game overlay shortcut.
+- **Controller Support:** Full XInput/SDL3 controller mapping, memory card management, and `Select + R1` in-game overlay shortcut.
 - **Quiver Launcher Ready:** Includes `catalog_identity.json` for automatic catalog detection.
 
 ## How to Build (Windows)
