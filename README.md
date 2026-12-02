@@ -13,7 +13,7 @@ A clean-room native Windows/PC static recompilation project for **Tekken 3 (NTSC
 ## How to Build (Windows)
 1. **Clone with submodules:**
    ```bash
-   git clone --recursive https://github.com
+   git clone --recursive https://github.com/LittleHelperVR/tekken3-native-port.git
    cd tekken3-native-port
    ```
 2. **Apply the `TEKKEN3/` subdirectory patch to `psxrecomp`** (required because *Tekken 3* stores `SLUS_004.02` inside a `TEKKEN3/` subfolder on disc):
