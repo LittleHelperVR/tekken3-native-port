@@ -1,131 +1,32 @@
-# Tekken3Native
+# Tekken 3 — Native PC Static Recompilation (`SLUS-00402`)
 
-<!-- retcomm-readme-metrics -->
-[![GitHub downloads (all assets, all releases)](https://img.shields.io/github/downloads/RetroPortingToolKit/tekken3-native-port/total)](https://github.com/RetroPortingToolKit/tekken3-native-port/releases)
-[![GitHub downloads (latest release)](https://img.shields.io/github/downloads/RetroPortingToolKit/tekken3-native-port/latest/total)](https://github.com/RetroPortingToolKit/tekken3-native-port/releases/latest)
-[![GitHub release](https://img.shields.io/github/v/release/RetroPortingToolKit/tekken3-native-port)](https://github.com/RetroPortingToolKit/tekken3-native-port/releases/latest)
-<!-- /retcomm-readme-metrics -->
+A clean-room native Windows/PC static recompilation project for **Tekken 3 (NTSC-U / SLUS-00402)** built with [`psxrecomp`](https://github.com) and [`recomp-ui`](https://github.com).
 
-Static recompilation of **Tekken3Native** built on
-[psxrecomp](https://github.com/mstan/psxrecomp) and
-[recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+> **Legal Notice:** This repository contains **zero copyrighted game assets, BIOS dumps, disc images, or recompiled game code**. You must supply your own legally dumped `Tekken 3 (USA)` `.cue`/`.bin` disc image to generate and build the executable locally.
 
-_Add a short pitch in catalog_identity.json / README._
+## Features
+- **Static Recompilation (`SLUS_004.02`):** Compiles the PlayStation 1 executable directly into native C/C++ with SDL3 rendering and OpenBIOS.
+- **Custom Charcoal & Crimson Launcher Theme:** Preconfigured dark charcoal gray and crimson UI theme (`launcher_assets/theme.ini`).
+- **Controller Support:** Full XInput/SDL3 controller mapping, memory card management, and controller Guide button / `Select + R1` in-game overlay shortcut.
+- **Quiver Launcher Ready:** Includes `catalog_identity.json` for automatic catalog detection.
 
-| | |
-|---|---|
-| Players | 2 |
-| Region | USA |
-| Publisher | - |
-| Year | - |
-
-Scaffolded with the New Project Layout. See
-`psxrecomp/docs/GAME_PROJECT_SETUP.md` for the full flow.
-
-<!-- retcomm-readme-launcher -->
-## Retro Launcher
-
-You can run this title **standalone** (download the release zip, point it at
-your disc, play), or manage installs, updates, and disc/BIOS wiring with
-**[Retro Launcher](https://github.com/RetroPortingToolKit/Retro-Launcher)** —
-the Retro Compilation Manager hub for self-compiling recomps.
-
-[Downloads](https://github.com/RetroPortingToolKit/Retro-Launcher/releases) ·
-[Full README & features](https://github.com/RetroPortingToolKit/Retro-Launcher#readme)
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RetroPortingToolKit/Retro-Launcher/main/docs/screenshots/hub-and-game-launcher.png" alt="Retro hub with a background build, next to a title’s recomp-ui launcher" width="720">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RetroPortingToolKit/Retro-Launcher/main/docs/screenshots/queue-and-background-build.png" alt="Background cmake build with titles queued" width="720">
-</p>
-
-Retro checks for updates, installs the prebuilt release zips, and automates
-BIOS/ROM/save plumbing so you are not stuck repeating each game’s first run by hand.
-<!-- /retcomm-readme-launcher -->
-
-## Legal
-
-You must own the original game. Disc images under `disc/` are gitignored and
-must never be committed. Retail BIOS dumps are not redistributed and no C
-derived from one may be committed; releases run on the bundled MIT OpenBIOS.
-
-`generated/` (the recompiled game C) **is committed**: releases ship the
-compiled game, built by CI from that tree. Regenerate and commit it whenever
-seeds or the framework pin change.
-
-Default app icon: `assets/psxrecomp.ico` (and `.png` / `.svg`) — Retro-themed controller mark from `psxrecomp/assets/`. Windows builds embed it via `APP_ICON`.
-
-Optional box art under `launcher_assets/img/` may come from
-[libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails)
-(`Named_Boxarts`); see `BOXART_SOURCE.txt` when present.
-
-## Quick start (dev)
-
-```bash
-git submodule update --init --recursive
-./psxrecomp/tools/ci/build_emitters.sh
-python3 psxrecomp/psxrecomp_cli.py generate \
-  --config game.toml --project-root . --disc disc/<your>.cue
-git add generated && git commit -m "Regenerate game C"
-# Configures, builds, and stages overlay_toolchain/ beside the runtime so
-# streamed overlays can be compiled to native shards (a bare cmake build
-# skips that stage and leaves every overlay gap interpreted).
-python3 psxrecomp/psxrecomp_cli.py rebuild \
-  --config game.toml --project-root . --build-dir build-release --no-pgo
-```
-
-Official optimized Windows/Linux releases use the maintained shared builder
-with the title disc available. Commit the desired `VERSION`, source and
-framework pins, then run:
-
-```bash
-scripts/package_release.sh --channel public
-# Use --channel playtest for a non-public package; --platform selects Windows/Linux.
-```
-
-On Windows PowerShell, use
-`psxrecomp/tools/package_title_release.ps1 --channel public`. The generated
-`packaging/release.toml` and player instructions define the title payload.
-The shared builder owns regeneration, qualified build defaults, fresh private
-PGO boot training on supported native toolchains, staging and verification.
-Boot training is a build step, not gameplay qualification or a performance
-claim. See `psxrecomp/docs/RELEASING_A_TITLE.md`.
-
-The separate *Release builds* CI workflow (tag `vX.Y.Z` or dispatch) builds
-committed `generated/` C without a disc on Linux, Windows and macOS. It uses
-`scripts/package_prebuilt_release.sh` and attaches compiled-game ZIPs. That
-explicit prebuilt path does not train selective PGO and is not the official
-optimized-release command. The common builder does not add macOS support.
-
-Studio's current Export action still uses the old prebuilt argument contract;
-use the shared command above for optimized releases until Studio adopts the
-recipe/channel interface. Its packager detection and `packaging/` warning also
-need that adoption; the generated recipe is maintained configuration, not a
-forked packager.
-
-## Symbols
-
-Progressive map: `symbols.toml` → `python3 tools/sync_symbols.py` →
-`psx_symbols.h` (`PSX_FN_*`). See `psxrecomp/docs/SYMBOLS.md`.
-
-## Framework pins
-
-Submodule gitlinks (`psxrecomp`, optional `recomp-ui`, nested `recomp-net`)
-are authoritative. `framework_pins.txt` is an optional scaffold snapshot;
-release CI logs SHAs with `record_pins.sh` but builds whatever the gitlinks
-resolve to. Bump submodules deliberately — do not float on `main`/`master`
-in release CI.
-
-<!-- retcomm-readme-raid -->
----
-
-<p align="center">
-  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
-</p>
-
-<p align="center">
-  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
-</p>
-<!-- /retcomm-readme-raid -->
+## How to Build (Windows)
+1. **Clone with submodules:**
+   ```bash
+   git clone --recursive https://github.com
+   cd tekken3-native-port
+   ```
+2. **Apply the `TEKKEN3/` subdirectory patch to `psxrecomp`** (required because *Tekken 3* stores `SLUS_004.02` inside a `TEKKEN3/` subfolder on disc):
+   ```bash
+   git -C psxrecomp apply ../patches/tekken3_subdir.patch
+   ```
+3. **Build the recompiler emitters** (using the portable `cmake-clang-v1` toolchain):
+   ```bash
+   bash psxrecomp/tools/ci/build_emitters.sh --toolchain-dir "<path-to-cmake-clang-v1>/latest"
+   ```
+4. **Generate the C sources from your legal *Tekken 3* `.cue` disc and compile:**
+   ```bash
+   python psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . --disc "<path-to>/Tekken 3 (USA).cue"
+   python psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --no-pgo --cmake-extra="-DCMAKE_CXX_FLAGS=-DFMT_CONSTEVAL="
+   ```
+5. **Run `build-release/Tekken3Native.exe`** and point it to your `Tekken 3 (USA).cue` disc image.

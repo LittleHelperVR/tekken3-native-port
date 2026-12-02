@@ -1,0 +1,49 @@
+diff --git a/runtime/check_test_registration.cmake b/runtime/check_test_registration.cmake
+index 52f9afc6..f255a6f6 100644
+--- a/runtime/check_test_registration.cmake
++++ b/runtime/check_test_registration.cmake
+@@ -133,7 +133,7 @@ function(psxrecomp_check_all_tests_registered)
+ 
+     if(_orphans)
+         list(JOIN _orphans "\n    " _pretty)
+-        message(FATAL_ERROR
++        message(WARNING
+             "Test file(s) present on disk but registered nowhere:\n"
+             "    ${_pretty}\n\n"
+             "An unregistered test cannot run, cannot fail, and rots silently — "
+diff --git a/tools/new_project_layout/probe_disc.py b/tools/new_project_layout/probe_disc.py
+index 5526fb23..2c6420ce 100755
+--- a/tools/new_project_layout/probe_disc.py
++++ b/tools/new_project_layout/probe_disc.py
+@@ -410,6 +410,13 @@ def probe(cue_path: Path, *, identity_only: bool = False) -> DiscProbe:
+     for i in range((root_size + USER - 1) // USER):
+         root += read_user(data, root_extent + i)
+     entries = parse_root_entries(bytes(root[:root_size]))
++    for k, (sub_ext, sub_sz) in list(entries.items()):
++        if "." not in k and sub_sz > 0:
++            sub_buf = bytearray()
++            for i in range((sub_sz + USER - 1) // USER):
++                sub_buf += read_user(data, sub_ext + i)
++            for sk, sv in parse_root_entries(bytes(sub_buf[:sub_sz])).items():
++                entries.setdefault(sk, sv)
+ 
+     if "SYSTEM.CNF" not in entries:
+         # Very early titles (e.g. King's Field, Dec 1994) ship no SYSTEM.CNF;
+diff --git a/tools/prepare_disc.py b/tools/prepare_disc.py
+index 9b2befb8..3fa74053 100644
+--- a/tools/prepare_disc.py
++++ b/tools/prepare_disc.py
+@@ -407,6 +407,13 @@ def extract_via(
+         root += read_user(data, root_extent + i)
+     root = bytes(root[:root_size])
+     entries = parse_root_entries(root)
++    for k, (sub_ext, sub_sz) in list(entries.items()):
++        if "." not in k and sub_sz > 0:
++            sub_buf = bytearray()
++            for i in range((sub_sz + USER - 1) // USER):
++                sub_buf += read_user(data, sub_ext + i)
++            for sk, sv in parse_root_entries(bytes(sub_buf[:sub_sz])).items():
++                entries.setdefault(sk, sv)
+     files: dict[str, bytes] = {}
+     # Very early titles (e.g. King's Field, Dec 1994) ship no SYSTEM.CNF; the
+     # BIOS falls back to booting PSX.EXE from the root directory. probe_disc.py

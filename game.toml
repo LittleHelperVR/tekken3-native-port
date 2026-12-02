@@ -1,35 +1,56 @@
-# Minimal game.toml stub for the New Project Layout.
-# With setup_project --disc <cue>, probe_disc.py overwrites this with
-# serial / EXE header / Track 01 digests / TOC fp / [netplay] gates, and writes
-# seeds/ghidra_funcs.txt (boot-EXE JAL scan).
-# Without --disc, fill by hand (or re-run probe_disc.py later).
-# See psxrecomp/docs/GAME_PROJECT_SETUP.md and docs/config_schema.md.
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
 
 [game]
-name = "Tekken3Native"
-# id = "SLUS-XXXXX"
+name = "Tekken 3"
+id = "SLUS-00402"
 players = 2
-# exe = "disc/SLUS_01234"
-# disc = "disc/game.cue"
-# load_address = "0x80010000"
-# entry_pc = "0x800XXXXX"
-# text_size = "0x00000000"
-# stack_base = "0x801FFFF0"
+exe = "disc/SLUS_004.02"
+disc = "disc/Tekken 3 (USA).cue"
+load_address = "0x80010000"
+entry_pc = "0x80079C70"
+text_size = "0x00121000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Tekken 3 (USA) (Track 1).bin"
+cue_name = "Tekken 3 (USA).cue"
+boot_exe = "SLUS_004.02"
+known_sizes = [632532768]
+known_md5 = [
+  "42c63a4674f569de7b1be95d7332cde2",
+]
+known_sha1 = [
+  "68f32a8657376cb4d4504c160fd5e8ae4a4f18d6",
+]
+known_crc32 = [
+  "8131af42",
+]
 
 [recompiler]
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
 
-# Optional identity hashes for Generate / netplay dump checks:
-# [prepare_disc]
-# out_dir = "disc"
-# boot_exe = "SLUS_01234"
-# known_sizes = [...]
-# known_md5 = [...]
-# known_sha1 = [...]
+[runtime]
+window_title = "Tekken 3 Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
 
-# [netplay]
-# require_cue = true
-# required_tracks = 0
-# required_disc_fp = "…"
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+direct_shortcut = "save_state_menu"
+direct_shortcut_button = "guide"
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 3
+required_disc_fp = "d6179326b7eaaccf6de7e1f6bda382be57ee87221f9425dc9401639171f56c19"
