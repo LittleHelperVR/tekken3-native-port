@@ -44,8 +44,6 @@ renderer = "opengl"
 aspect_ratio = "4:3"
 
 [controller]
-direct_shortcut = "save_state_menu"
-direct_shortcut_button = "guide"
 default_mode = "digital"
 
 # Online mount gate: digests + track count + optional TOC fingerprint
